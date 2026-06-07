@@ -5,15 +5,18 @@ import { Dashboard } from './components/Dashboard';
 import { Integracoes } from './components/Integracoes';
 import { IntegrationsList } from './components/IntegrationsList';
 import { AgentsView } from './components/AgentsView';
+import { CompanyView } from './components/CompanyView';
 
 export default function App() {
   const location = useLocation();
 
   // Determine active item based on current path for the Sidebar
-  const activePage = location.pathname.startsWith('/integracoes') 
-    ? 'integracoes' 
-    : location.pathname.startsWith('/agentes') 
-    ? 'agentes' 
+  const activePage = location.pathname.startsWith('/integracoes')
+    ? 'integracoes'
+    : location.pathname.startsWith('/agentes')
+    ? 'agentes'
+    : location.pathname.startsWith('/empresa')
+    ? 'empresa'
     : 'dashboard';
 
   return (
@@ -27,6 +30,7 @@ export default function App() {
             <Route path="/integracoes" element={<IntegrationsList />} />
             <Route path="/integracoes/:id" element={<Integracoes />} />
             <Route path="/agentes" element={<AgentsView />} />
+            <Route path="/empresa" element={<CompanyView />} />
           </Routes>
         </main>
       </div>

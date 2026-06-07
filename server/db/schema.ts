@@ -66,6 +66,30 @@ export function initSchema(db: Database) {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  // Company context for AI agents
+  db.run(`
+    CREATE TABLE IF NOT EXISTS company_profile (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      name TEXT NOT NULL DEFAULT '',
+      industry TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '',
+      main_products TEXT NOT NULL DEFAULT '',
+      target_market TEXT NOT NULL DEFAULT '',
+      team_size TEXT NOT NULL DEFAULT '',
+      annual_revenue TEXT NOT NULL DEFAULT '',
+      strategic_goals TEXT NOT NULL DEFAULT '',
+      revenue_model TEXT NOT NULL DEFAULT '',
+      payment_recurrence TEXT NOT NULL DEFAULT '',
+      average_ticket TEXT NOT NULL DEFAULT '',
+      about TEXT NOT NULL DEFAULT '',
+      pricing_notes TEXT NOT NULL DEFAULT '',
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Ensure a single row exists
+  db.run(`INSERT OR IGNORE INTO company_profile (id) VALUES (1)`);
 }
 
 export function seedIntegrations(db: Database) {

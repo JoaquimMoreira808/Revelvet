@@ -117,8 +117,55 @@ const server = Bun.serve({
       return jsonResponse({ mappings: rows });
     }
 
+    // --- Company Profile ---
+    if (url.pathname === '/api/company' && req.method === 'GET') {
+      const row = db.query('SELECT * FROM company_profile WHERE id = 1').get() as any;
+      if (!row) return jsonResponse({});
+      return jsonResponse({
+        name: row.name,
+        industry: row.industry,
+        description: row.description,
+        mainProducts: row.main_products,
+        targetMarket: row.target_market,
+        teamSize: row.team_size,
+        annualRevenue: row.annual_revenue,
+        strategicGoals: row.strategic_goals,
+        revenueModel: row.revenue_model,
+        paymentRecurrence: row.payment_recurrence,
+        averageTicket: row.average_ticket,
+        about: row.about,
+        pricingNotes: row.pricing_notes,
+      });
+    }
+
+    if (url.pathname === '/api/company' && req.method === 'POST') {
+      try {
+        const body = await req.json() as any;
+        db.run(
+          `UPDATE company_profile SET
+            name = ?, industry = ?, description = ?, main_products = ?,
+            target_market = ?, team_size = ?, annual_revenue = ?,
+            strategic_goals = ?, revenue_model = ?, payment_recurrence = ?,
+            average_ticket = ?, about = ?, pricing_notes = ?,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = 1`,
+          [
+            body.name || '', body.industry || '', body.description || '',
+            body.mainProducts || '', body.targetMarket || '', body.teamSize || '',
+            body.annualRevenue || '', body.strategicGoals || '',
+            body.revenueModel || '', body.paymentRecurrence || '',
+            body.averageTicket || '', body.about || '', body.pricingNotes || '',
+          ]
+        );
+        return jsonResponse({ ok: true });
+      } catch (e: any) {
+        return errorResponse(e.message, 400);
+      }
+    }
+
     return new Response('Not Found', { status: 404 });
   },
 });
 
 console.log(`🚀 Server running at http://localhost:${server.port}`);
+
