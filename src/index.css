@@ -4,34 +4,35 @@
 
 /* --- CSS Custom Properties (Design Tokens) --- */
 :root {
-  --bg-page: #d1d1e0;
-  --bg-card: #c5c5d4;
-  --text-main: #000000;
-  --text-inverse: #000000;
-  --hover-card: #a7a7be;
+  --bg-page: #E2E8CE;
+  --bg-card: #262626;
+  --text-main: #262626;
+  --text-inverse: #E2E8CE;
+  --hover-card: #191919;
 
   /* Surface Hierarchy */
-  --surface: #0d0e12;
-  --surface-container-lowest: #0a0b0e;
-  --surface-container-low: #14151a;
-  --surface-container: #1a1b24;
-  --surface-container-high: #1c1d26;
-  --surface-container-highest: #232530;
+  --surface: #262626;
+  --surface-container-lowest: #191919;
+  --surface-container-low: #191919;
+  --surface-container: #262626;
+  --surface-container-high: #191919;
+  --surface-container-highest: #191919;
 
   /* Primary Palette */
-  --primary: #ad282f;
-  --primary-container: #ad282f;
+  --primary: #FB3640;
+  --primary-hover: #BD1C24;
+  --primary-container: #FB3640;
   --on-primary: var(--text-inverse);
 
   /* Tertiary / Electric Accent */
-  --tertiary: #ad282f;
+  --tertiary: #FB3640;
 
   /* Text / On-Surface */
   --on-surface: var(--text-inverse);
-  --on-surface-variant: var(--text-inverse);
+  --on-surface-variant: rgba(226, 232, 206, 0.7);
 
   /* Outline */
-  --outline-variant: #0d0e12;
+  --outline-variant: #191919;
 
   /* Typography */
   --font-display: "Manrope", sans-serif;
@@ -277,7 +278,7 @@ body {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--primary);
+  color: var(--text-inverse);
   transition: all var(--transition-normal);
 }
 
@@ -330,7 +331,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding-top: var(--space-4xl);
+  padding-top: var(--space-md);
   animation: fadeInUp 0.6s var(--transition-normal) both;
   min-height: 100%;
 }
@@ -340,13 +341,13 @@ body {
   font-size: var(--display-lg);
   font-weight: 700;
   letter-spacing: -0.02em;
-
+  margin-top: 0;
   line-height: 1.1;
   margin-bottom: var(--space-lg);
 }
 
 .dashboard__greeting-name {
-  background: linear-gradient(135deg, var(--primary) 0%, #661f22 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -419,22 +420,22 @@ body {
 }
 
 .integracoes__status--connected .integracoes__status-dot {
-  background: #ad282f;
-  box-shadow: 0 0 8px rgba(173, 40, 47, 0.5);
+  background: var(--primary);
+  box-shadow: 0 0 8px rgba(251, 54, 64, 0.5);
   animation: subtlePulse 2s ease-in-out infinite;
 }
 
 .integracoes__status--disconnected .integracoes__status-dot {
-  background: #ad282f;
-  box-shadow: 0 0 8px rgba(173, 40, 47, 0.4);
+  background: var(--primary);
+  box-shadow: 0 0 8px rgba(251, 54, 64, 0.4);
 }
 
 .integracoes__status--connected {
-  color: #ad282f;
+  color: var(--primary);
 }
 
 .integracoes__status--disconnected {
-  color: #ad282f;
+  color: var(--primary);
 }
 
 .integracoes__header-actions {
@@ -458,7 +459,7 @@ body {
 
 .integracoes__btn--secondary {
   background: var(--bg-card);
-
+  color: var(--text-inverse);
   border: 1px solid var(--bg-card);
 }
 
@@ -467,7 +468,7 @@ body {
 }
 
 .integracoes__btn--primary {
-  background: linear-gradient(135deg, var(--primary) 0%, #661f22 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   color: var(--on-primary);
 }
 
@@ -482,8 +483,8 @@ body {
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-md) var(--space-lg);
-  background: rgba(173, 40, 47, 0.08);
-  color: #ad282f;
+  background: rgba(251, 54, 64, 0.08);
+  color: var(--primary);
   font-size: var(--body-sm);
 
   animation: fadeIn 0.3s ease both;
@@ -510,7 +511,7 @@ body {
 
   font-size: var(--label-lg);
   font-weight: 500;
-
+  color: var(--on-surface-variant);
   background: transparent;
   transition: all var(--transition-normal);
   position: relative;
@@ -518,7 +519,7 @@ body {
 }
 
 .integracoes__tab:hover {
-  color: var(--surface);
+  color: var(--text-inverse);
 }
 
 .integracoes__tab--active {
@@ -534,6 +535,7 @@ body {
   font-weight: 700;
   padding: 1px 7px;
   background: var(--bg-card);
+  color: var(--text-inverse);
 
   border-radius: 10px;
   min-width: 20px;
@@ -541,7 +543,7 @@ body {
 }
 
 .integracoes__tab--active .integracoes__tab-count {
-  background: linear-gradient(135deg, var(--primary) 0%, #661f22 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   color: var(--on-primary);
 }
 
@@ -566,6 +568,7 @@ body {
   background: var(--bg-card);
   border-radius: var(--radius-md);
   transition: all var(--transition-normal);
+  color: var(--text-inverse);
 }
 
 .data-stats__card:hover {
@@ -654,11 +657,11 @@ body {
   outline: none;
 
   font-size: var(--body-sm);
-  color: var(--surface);
+  color: var(--text-inverse);
 }
 
 .data-table__search-input::placeholder {
-  color: #71717a;
+  color: var(--on-surface-variant);
 }
 
 .data-table__count {
@@ -675,10 +678,11 @@ body {
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-card);
+  color: var(--text-inverse);
 }
 
 .data-table thead {
-  background: #0d0e12;
+  background: var(--surface-container-low);
 }
 
 .data-table__th {
@@ -766,7 +770,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--primary) 0%, #661f22 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   color: var(--on-primary);
   font-family: var(--font-display);
   font-size: var(--label-md);
@@ -818,7 +822,8 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background-color: var(--card-bg, var(--text-inverse));
+  background-color: var(--bg-card);
+  color: var(--text-inverse);
   border: 1px solid var(--bg-card);
 
   cursor: pointer;
@@ -827,7 +832,7 @@ body {
 }
 
 .integracoes__back-btn:hover {
-  background-color: var(--bg-card);
+  background-color: var(--hover-card);
 
   transform: translateX(-2px);
 }
@@ -854,6 +859,7 @@ body {
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
+  color: var(--text-inverse);
 }
 
 .integrations-list__header::before {
@@ -863,7 +869,7 @@ body {
   left: 0;
   width: 100%;
   height: 4px;
-  background: linear-gradient(90deg, var(--primary), #661f22);
+  background: linear-gradient(90deg, var(--primary), var(--primary-hover));
 }
 
 .integrations-list__title {
@@ -893,7 +899,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
-  background: linear-gradient(135deg, var(--primary) 0%, #661f22 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   color: white;
   border: none;
   border-radius: 8px;
@@ -901,12 +907,12 @@ body {
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(173, 40, 47, 0.25);
+  box-shadow: 0 4px 12px rgba(251, 54, 64, 0.25);
 }
 
 .integrations-list__btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(173, 40, 47, 0.35);
+  box-shadow: 0 6px 16px rgba(251, 54, 64, 0.35);
   filter: brightness(1.1);
 }
 
@@ -928,6 +934,7 @@ body {
   position: relative;
   overflow: hidden;
   box-shadow: var(--shadow-sm);
+  color: var(--text-inverse);
 }
 
 .integration-card::after {
@@ -984,12 +991,12 @@ body {
 }
 
 .integration-card__status--connected {
-  background-color: rgba(173, 40, 47, 0.1);
+  background-color: rgba(251, 54, 64, 0.1);
   color: #16a34a;
 }
 
 .integration-card__status--disconnected {
-  background-color: rgba(173, 40, 47, 0.1);
+  background-color: rgba(251, 54, 64, 0.1);
   color: #dc2626;
 }
 
@@ -997,17 +1004,17 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--text-main);
+  background-color: var(--text-inverse);
 }
 
 .integration-card__status--connected .integration-card__status-dot {
-  background-color: #ad282f;
-  box-shadow: 0 0 8px rgba(173, 40, 47, 0.5);
+  background-color: var(--primary);
+  box-shadow: 0 0 8px rgba(251, 54, 64, 0.5);
 }
 
 .integration-card__status--disconnected .integration-card__status-dot {
-  background-color: #ad282f;
-  box-shadow: 0 0 8px rgba(173, 40, 47, 0.5);
+  background-color: var(--primary);
+  box-shadow: 0 0 8px rgba(251, 54, 64, 0.5);
 }
 
 .integration-card__name {
@@ -1091,7 +1098,7 @@ body {
   background: var(--bg-card);
   padding: var(--space-md) var(--space-lg);
   border-radius: var(--radius-lg);
-  border: 4px solid rgba(173, 40, 47, 0.15);
+  border: 4px solid rgba(251, 54, 64, 0.15);
   /* Vermelho bem morto */
   min-width: 200px;
   transition: border-color 0.4s ease-in-out, box-shadow 0.4s ease-in-out;
@@ -1101,7 +1108,7 @@ body {
 .agent-card--active {
   border-color: var(--primary);
   /* Vermelho vivo */
-  box-shadow: 0 0 20px rgba(173, 40, 47, 0.4);
+  box-shadow: 0 0 20px rgba(251, 54, 64, 0.4);
 }
 
 .agent-card>* {
@@ -1109,24 +1116,24 @@ body {
 }
 
 .agent-card__icon {
-  color: #000;
+  color: var(--text-inverse);
   transition: color 0.3s ease;
 }
 
 .agent-card--active .agent-card__icon {
-  color: #000;
+  color: var(--primary);
 }
 
 .agent-card__info h3 {
   font-size: var(--body-md);
-  color: #000;
+  color: var(--text-inverse);
   font-weight: 700;
   margin-bottom: 2px;
 }
 
 .agent-card__info p {
   font-size: var(--body-sm);
-  color: #222;
+  color: rgba(226, 232, 206, 0.8);
   font-weight: 500;
 }
 
@@ -1210,6 +1217,7 @@ body {
   height: 600px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  color: var(--text-inverse);
 }
 
 .agents-chat-history {
@@ -1280,7 +1288,7 @@ body {
 
 .chat-message--user .chat-message__bubble {
   background: var(--primary);
-  color: #000;
+  color: var(--on-primary);
   border-bottom-right-radius: 4px;
 }
 
@@ -1301,11 +1309,11 @@ body {
 
 .agents-chat-input input {
   flex: 1;
-  background: #ffffff;
+  background: transparent;
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
   padding: 14px 20px;
-  color: #000000;
+  color: var(--text-inverse);
   font-size: var(--body-md);
   outline: none;
   transition: border-color 0.2s ease;
@@ -1317,12 +1325,12 @@ body {
 }
 
 .agents-chat-input input::placeholder {
-  color: #666666;
+  color: var(--on-surface-variant);
 }
 
 .agents-chat-send {
   background: var(--primary);
-  color: #000;
+  color: var(--on-primary);
   width: 48px;
   height: 48px;
   border-radius: 50%;

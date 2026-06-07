@@ -37,7 +37,7 @@ export function Dashboard() {
           { label: 'Uso de API', value: '84%', icon: Zap, color: '#ad282f' },
           { label: 'Servidores Ativos', value: '4/4', icon: Server, color: '#ad282f' },
         ].map((stat, i) => (
-          <div key={i} className="dashboard__stat-card" style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div key={i} className="dashboard__stat-card" style={{ background: 'var(--bg-card)', color: 'var(--text-inverse)', padding: '1.5rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div style={{ backgroundColor: `${stat.color}15`, color: stat.color, padding: '0.75rem', borderRadius: 'var(--radius-sm)' }}>
               <stat.icon size={24} />
             </div>
@@ -53,7 +53,7 @@ export function Dashboard() {
       <div className="dashboard__charts-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '1.5rem' }}>
         
         {/* Line Chart */}
-        <div className="dashboard__chart-card" style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: 'var(--radius-md)' }}>
+        <div className="dashboard__chart-card" style={{ background: 'var(--bg-card)', color: 'var(--text-inverse)', padding: '1.5rem', borderRadius: 'var(--radius-md)' }}>
           <h3 style={{ fontSize: 'var(--title-md)', fontWeight: 600, marginBottom: '1.5rem', fontFamily: 'var(--font-display)' }}>Volume de Requisições (24h)</h3>
           <div style={{ width: '100%', height: 300 }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -72,7 +72,7 @@ export function Dashboard() {
         </div>
 
         {/* Bar Chart */}
-        <div className="dashboard__chart-card" style={{ background: 'var(--bg-card)', padding: '1.5rem', borderRadius: 'var(--radius-md)' }}>
+        <div className="dashboard__chart-card" style={{ background: 'var(--bg-card)', color: 'var(--text-inverse)', padding: '1.5rem', borderRadius: 'var(--radius-md)' }}>
           <h3 style={{ fontSize: 'var(--title-md)', fontWeight: 600, marginBottom: '1.5rem', fontFamily: 'var(--font-display)' }}>Consumo por Integração</h3>
           <div style={{ width: '100%', height: 300 }}>
             <ResponsiveContainer width="100%" height="100%">

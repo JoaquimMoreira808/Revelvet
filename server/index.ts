@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite';
-import { initSchema, seedIntegrations } from './db/schema';
+import { initSchema, seedIntegrations, seedAgenda } from './db/schema';
 import { executeGenericCall, checkIntegrationStatus } from './engine/executor';
 import { handleAgentChat } from './agents/agentRoutes';
 
@@ -7,6 +7,7 @@ import { handleAgentChat } from './agents/agentRoutes';
 const db = new Database('data.db');
 initSchema(db);
 seedIntegrations(db);
+seedAgenda(db);
 
 // --- Helpers ---
 function corsHeaders() {
