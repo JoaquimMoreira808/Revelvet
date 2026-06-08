@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Cable, RefreshCw, ArrowLeft, DollarSign } from 'lucide-react';
+import { Cable, RefreshCw, ArrowLeft, DollarSign, Calendar } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CrmView } from './CrmView';
 import { ErpView } from './ErpView';
+import { AgendaView } from './AgendaView';
 
 interface IntegrationInfo {
   id: number;
@@ -68,7 +69,8 @@ export function Integracoes() {
   }
 
   const isERP = integration.slug === 'stripe';
-  const Icon = isERP ? DollarSign : Cable;
+  const isAgenda = integration.slug === 'calcom';
+  const Icon = isAgenda ? Calendar : (isERP ? DollarSign : Cable);
 
   return (
     <section className="integracoes" id="integracoes-page">
@@ -80,7 +82,7 @@ export function Integracoes() {
           </button>
           <h1 className="integracoes__title">
             <Icon size={28} strokeWidth={1.8} />
-            {integration.name} {isERP ? 'ERP' : 'CRM'}
+            {integration.name} {isAgenda ? 'Agenda' : (isERP ? 'ERP' : 'CRM')}
           </h1>
           <div className={`integracoes__status ${integration.active === 1 ? 'integracoes__status--connected' : 'integracoes__status--disconnected'}`}>
             <span className="integracoes__status-dot" />
@@ -96,7 +98,9 @@ export function Integracoes() {
       </div>
 
       {/* Dynamic View Injection */}
-      {isERP ? (
+      {isAgenda ? (
+        <AgendaView refreshTrigger={refreshTrigger} />
+      ) : isERP ? (
         <ErpView refreshTrigger={refreshTrigger} />
       ) : (
         <CrmView refreshTrigger={refreshTrigger} />

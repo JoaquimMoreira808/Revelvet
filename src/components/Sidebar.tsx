@@ -1,4 +1,4 @@
-import { LayoutDashboard, Cable, Bot, Building2 } from 'lucide-react';
+import { LayoutDashboard, Cable, Bot, Building2, Lightbulb } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 interface SidebarProps {
@@ -13,6 +13,7 @@ export function Sidebar({ activeItem = 'dashboard' }: SidebarProps) {
     { id: 'integracoes', icon: Cable, label: 'Integrações', path: '/integracoes' },
     { id: 'empresa', icon: Building2, label: 'Empresa', path: '/empresa' },
     { id: 'agentes', icon: Bot, label: 'Cérebro', path: '/agentes' },
+    { id: 'insights', icon: Lightbulb, label: 'Insights', path: '/insights' },
   ];
 
   return (

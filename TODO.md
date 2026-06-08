@@ -1,8 +1,16 @@
 # Roadmap Futuro (TODO)
 
 ## 📌 Já Solicitados
-- [ ] Desenvolver sistema de "Insights Proativos" da IA na Dashboard
+
+- [ ] Ajustar system-prompt: tirar emojis, deixar ele mais literal, evitar sugestões sem serem pedidas.
+
+- [ ] Ajustar system-prompt: tirar emojis, deixar ele mais literal, evitar sugestões sem serem pedidas.
+
+
+- [ ] Desenvolver sistema de "Insights" da IA
+
 - [ ] Construir Integração com Agenda (Google Calendar / HubSpot Meetings)
+
 - [ ] Construir Integração com Trello (Sincronização de Cards e Status)
 
 ## 💡 Sugestões para Simular uma Empresa Real (Enterprise B2B)

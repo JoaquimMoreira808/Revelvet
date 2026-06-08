@@ -6,6 +6,7 @@ import { Integracoes } from './components/Integracoes';
 import { IntegrationsList } from './components/IntegrationsList';
 import { AgentsView } from './components/AgentsView';
 import { CompanyView } from './components/CompanyView';
+import { InsightsView } from './components/InsightsView';
 
 export default function App() {
   const location = useLocation();
@@ -17,6 +18,8 @@ export default function App() {
     ? 'agentes'
     : location.pathname.startsWith('/empresa')
     ? 'empresa'
+    : location.pathname.startsWith('/insights')
+    ? 'insights'
     : 'dashboard';
 
   return (
@@ -31,6 +34,7 @@ export default function App() {
             <Route path="/integracoes/:id" element={<Integracoes />} />
             <Route path="/agentes" element={<AgentsView />} />
             <Route path="/empresa" element={<CompanyView />} />
+            <Route path="/insights" element={<InsightsView />} />
           </Routes>
         </main>
       </div>
