@@ -57,6 +57,16 @@ export function initSchema(db: Database) {
     )
   `);
 
+  // --- Insights ---
+  db.run(`
+    CREATE TABLE IF NOT EXISTS insights (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   // Keep legacy users table
   db.run(`
     CREATE TABLE IF NOT EXISTS users (

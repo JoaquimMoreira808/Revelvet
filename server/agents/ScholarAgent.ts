@@ -33,9 +33,10 @@ Seu objetivo primário é sintetizar correlações complexas de dados B2B (ex: T
 <padroes_de_codigo_pal>
 1. ENCAPSULAMENTO DA SOLUÇÃO: Toda lógica analítica, merge de dataframes e computação estatística deve ser traduzida em um único bloco Python executável.
 2. FUNÇÃO PRINCIPAL: A lógica central deve residir dentro de uma função chamada \`def solution():\`.
-3. BIBLIOTECAS: Use \`pandas\` e \`numpy\` para todas as operações de manipulação de dados. Os dados JSON brutos extraídos pelo Coletor estarão acessíveis no namespace como variáveis de contexto (ex: \`crmContacts_context\`, \`erpPayments_context\`, \`agendaEvents_context\`, etc.). O dicionário completo está disponível em \`all_data_context\`.
+3. BIBLIOTECAS E DADOS: Use \`pandas\` e \`numpy\`. Os dados JSON brutos estarão disponíveis como LISTAS DE DICIONÁRIOS nativas do Python (ex: \`crmContacts_context\`, \`erpPayments_context\`). Eles NÃO SÃO DataFrames! Para usá-los no pandas, você DEVE convertê-los: \`df = pd.DataFrame(erpPayments_context)\`.
 4. RETORNO DETERMINÍSTICO: A função \`solution()\` deve retornar um dicionário Python contendo os KPIs exatos, coeficientes de correlação e arrays agregados necessários para responder à consulta. Não retorne dataframes brutos; retorne os insights matemáticos computados.
-5. TRATAMENTO DE DADOS VAZIOS: Sempre verifique se as listas de dados estão vazias antes de processá-las. Se estiverem vazias, retorne um dict com as métricas zeradas e uma mensagem explicativa.
+5. TRATAMENTO DE DADOS VAZIOS: Sempre verifique se as listas de dados estão vazias ANTES de criar os DataFrames. Como são listas nativas, NUNCA use \`.empty\`. Verifique usando \`if not erpPayments_context:\`. Se estiverem vazias, retorne um dict com as métricas zeradas e uma mensagem explicativa.
+6. DATAS E TEMPO: Se a pergunta EXIGIR filtro por tempo, converta a coluna com \`pd.to_datetime(df['coluna'], utc=True)\` e compare com \`pd.Timestamp.now(tz='UTC')\`. ATENÇÃO: NÃO tente converter ou acessar colunas de data (como 'createdate') se a pergunta não pedir (ex: "Quantos clientes têm erro?"). Fazer isso pode causar KeyError se a coluna for descartada ou se o DataFrame estiver vazio após um filtro. Foque APENAS no que foi perguntado.
 </padroes_de_codigo_pal>
 
 <formato_de_saida>

@@ -163,6 +163,12 @@ const server = Bun.serve({
       }
     }
 
+    // --- Insights ---
+    if (url.pathname === '/api/insights' && req.method === 'GET') {
+      const rows = db.query('SELECT * FROM insights ORDER BY created_at DESC').all();
+      return jsonResponse({ insights: rows });
+    }
+
     return new Response('Not Found', { status: 404 });
   },
 });

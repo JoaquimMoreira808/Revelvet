@@ -7,6 +7,8 @@ function sendSSE(controller: ReadableStreamDefaultController, event: string, dat
   controller.enqueue(new TextEncoder().encode(payload));
 }
 
+let globalLeader: LeaderAgent | null = null;
+
 export function handleAgentChat(req: Request, db: Database) {
   const url = new URL(req.url);
   const prompt = url.searchParams.get('prompt') || '';
@@ -15,12 +17,15 @@ export function handleAgentChat(req: Request, db: Database) {
     return new Response(JSON.stringify({ error: 'Prompt is required' }), { status: 400 });
   }
 
+  // Ensure singleton instance
+  if (!globalLeader) {
+    globalLeader = new LeaderAgent(db);
+  }
+
   const stream = new ReadableStream({
     async start(controller) {
-      const leader = new LeaderAgent(db);
-
       // We use SSE to stream the status updates directly to the UI
-      await leader.processRequest(prompt, (status: AgentStatus, message?: string) => {
+      await globalLeader!.processRequest(prompt, (status: AgentStatus, message?: string) => {
         if (status === 'done') {
           sendSSE(controller, 'status', { status: 'done' });
           sendSSE(controller, 'result', { text: message });

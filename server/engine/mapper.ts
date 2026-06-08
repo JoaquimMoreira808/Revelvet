@@ -26,9 +26,30 @@ export interface ResponseMap {
  * Supports:
  *   - Simple: "email" → item.email
  *   - Concatenation: "firstname + ' ' + lastname" → item.firstname + ' ' + item.lastname
+ *   - Math (Division): "amount / 100" → item.amount / 100
+ *   - Math (Multiplication): "amount * 100" → item.amount * 100
  *   - Nested dot-path: "address.city" → item.address.city
  */
 function resolveField(item: Record<string, unknown>, expression: string): unknown {
+  // Check for math division (contains " / ")
+  if (expression.includes(' / ')) {
+    const parts = expression.split(' / ');
+    const val = resolveNestedField(item, parts[0].trim());
+    const divisor = parseFloat(parts[1].trim());
+    if (typeof val === 'number') return val / divisor;
+    if (typeof val === 'string' && !isNaN(parseFloat(val))) return parseFloat(val) / divisor;
+    return val;
+  }
+
+  // Check for math multiplication (contains " * ")
+  if (expression.includes(' * ')) {
+    const parts = expression.split(' * ');
+    const val = resolveNestedField(item, parts[0].trim());
+    const multiplier = parseFloat(parts[1].trim());
+    if (typeof val === 'number') return val * multiplier;
+    if (typeof val === 'string' && !isNaN(parseFloat(val))) return parseFloat(val) * multiplier;
+    return val;
+  }
   // Check for concatenation (contains " + ")
   if (expression.includes(' + ')) {
     const parts = expression.split(' + ');

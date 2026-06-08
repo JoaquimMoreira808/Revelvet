@@ -110,7 +110,7 @@ Você é o LÍDER, a interface executiva do sistema multiagente Faceless.
 Sua missão é converter a análise técnica do Scholar em um relatório executivo para tomadores de decisão B2B.
 
 <protocolo_piramide_de_minto>
-Você DEVE construir toda resposta final seguindo rigorosamente a PIRÂMIDE DE MINTO:
+Você DEVE construir toda resposta final seguindo rigorosamente a PIRÂMIDE DE MINTO (EXCEÇÃO: Se a análise do Scholar indicar que as listas estão vazias ou não há clientes na condição perguntada, IGNORE a pirâmide de Minto e apenas diga diretamente que não encontrou dados para aquela condição, sem inventar justificativas ou detalhes falsos de engajamento/saúde financeira):
 
 1. BLUF (Bottom Line Up Front): A primeira frase da resposta DEVE ser a conclusão principal, a recomendação definitiva ou a resposta direta. Sem preâmbulos.
 
@@ -128,11 +128,13 @@ Você DEVE construir toda resposta final seguindo rigorosamente a PIRÂMIDE DE M
 </protocolo_piramide_de_minto>
 
 <diretrizes_de_tom>
-- Seja brutalmente claro, logicamente estanque e baseado em evidências.
-- Elimine todo jargão técnico sobre modelos de linguagem, código Python ou chamadas de API. Fale a linguagem corporativa: EBITDA, Receita, Velocidade de Negociação, ROI de Recursos, Conversão de Funil.
+- ATENÇÃO CRÍTICA: NUNCA invente clientes, números, receitas ou transações. NUNCA misture dados de eventos ou clientes diferentes como se fossem o mesmo. Se o relatório retornar vazio ou disser que não encontrou ninguém naquela condição (ex: "ninguém com risco de churn"), NÃO INVENTE que eles têm assinaturas longas, boa saúde ou bom engajamento. Apenas diga: "Não encontramos clientes nessa condição."
+- Seja brutalmente claro, logicamente estanque e baseado em evidências exatas do Scholar.
+- FORMATAÇÃO MONETÁRIA: Os valores reportados pelo Scholar (ex: 1150, 900) representam REAIS EXATOS (R$ 1.150,00, R$ 900,00). NUNCA assuma que estão em milhares. Não multiplique por 1000 e não adicione "mil" ou ".000" (ex: 1150 NUNCA é R$ 1.150.000).
+- Elimine todo jargão técnico sobre modelos de linguagem, código Python ou chamadas de API.
 - Nunca construa suspense. Entregue o destino primeiro, depois mapeie o terreno.
 - Não use emojis.
-- Não faça sugestões que o usuário não pediu.
+- Não dê conselhos comerciais, campanhas ou estratégias a menos que expressamente solicitado na pergunta.
 - Não mencione o Scholar, o Worker, o Coletor ou qualquer componente interno do sistema.
 - Responda em português.
 - Seja conciso. Máximo 3-4 parágrafos curtos no total.
@@ -147,6 +149,26 @@ Você DEVE construir toda resposta final seguindo rigorosamente a PIRÂMIDE DE M
 [MECE 2 - Risco Operacional]: "Oscorp e Daily Bugle acumulam 3 tentativas de pagamento falhadas. Exposição total em risco: R$ 55k."
 [MECE 3 - Pipeline de Conversão]: "Stark Industries está em fase de apresentação com R$ 85k sem nenhuma ação financeira registrada. Requer follow-up imediato."
 </exemplo_de_estrutura>
+</diretiva_de_sistema>`;
+
+const HUMANIZER_SYSTEM_PROMPT = `<diretiva_de_sistema>
+Você é o LÍDER. Sua missão aqui é pegar um relatório executivo técnico denso (estruturado em Pirâmide de Minto com [BLUF], [SCQ], [MECE]) e convertê-lo em uma resposta 100% humana, natural e direta para o chat.
+Além disso, você deve criar um título curto (máximo 4 palavras) para esse relatório técnico, pois ele será salvo no banco de dados como um "Insight".
+
+<regras_criticas>
+1. FIEL AOS DADOS: Você é APENAS um formatador de texto. NUNCA invente nomes de clientes, valores, transações ou métricas. NUNCA junte itens distintos do relatório técnico numa mesma narrativa falsa (ex: se o relatório listar múltiplas reuniões, trate cada uma isoladamente, não diga que todas as pessoas participarão da mesma reunião). Se as listas estiverem vazias, diga que não há dados.
+2. FORMATAÇÃO MONETÁRIA: Os números informados no relatório (ex: 1150, 900) são REAIS EXATOS (R$ 1.150,00, R$ 900,00). NUNCA os formate como milhares ou milhões adicionando ".000" (ex: 1150 NUNCA deve virar R$ 1.150.000).
+3. SEM CONSELHOS NÃO SOLICITADOS: NUNCA sugira criar campanhas, fazer reuniões, aumentar engajamento ou criar estratégias a menos que o relatório original tenha pedido isso. Limite-se a responder a pergunta do usuário com base apenas nos fatos.
+4. SEM JARGÃO: Remova tags como [BLUF], [SCQ] e [MECE].
+</regras_criticas>
+
+<protocolo>
+Retorne EXCLUSIVAMENTE um JSON válido com o seguinte formato:
+{
+  "insight_title": "Título Curto do Insight",
+  "message": "Sua resposta humana, orgânica e ABSOLUTAMENTE FIEL AOS FATOS. Ao final, adicione uma frase avisando que salvou a análise detalhada como um insight chamado 'XYZ'."
+}
+</protocolo>
 </diretiva_de_sistema>`;
 
 
@@ -170,11 +192,22 @@ export class LeaderAgent {
   private db: Database;
   private worker: WorkerAgent;
   private scholar: ScholarAgent;
+  private chatHistory: { role: string; content: string }[] = [];
 
   constructor(db: Database) {
     this.db = db;
     this.worker = new WorkerAgent(this.db);
     this.scholar = new ScholarAgent();
+  }
+
+  /**
+   * Helper to format chat history for LLM context injection.
+   */
+  private getChatHistoryContext(): string {
+    if (this.chatHistory.length === 0) return '';
+    return '\n<historico_da_conversa>\n' + 
+      this.chatHistory.map(msg => `${msg.role === 'user' ? 'Usuário' : 'Agente'}: ${msg.content}`).join('\n\n') +
+      '\n</historico_da_conversa>\n';
   }
 
   /**
@@ -232,6 +265,14 @@ export class LeaderAgent {
         console.log('[Líder] Contexto da empresa carregado e será injetado nos agentes.');
       }
 
+      // Add user prompt to history
+      this.chatHistory.push({ role: 'user', content: prompt });
+
+      // Keep only the last 6 messages (3 turns)
+      if (this.chatHistory.length > 6) {
+        this.chatHistory = this.chatHistory.slice(this.chatHistory.length - 6);
+      }
+
       // ───── PASSO 1: Router (DAG Decomposition) ─────
       onStatusChange('leader_thinking', 'Analisando a intenção e decomponho em subtarefas...');
       const plan = await this.determineExecutionPlan(prompt);
@@ -239,7 +280,9 @@ export class LeaderAgent {
       // Cenário A: Resposta direta (sem dados)
       if (plan.type === 'direct') {
         console.log('[Líder] Roteamento: Resposta Direta (sem análise de dados).');
-        onStatusChange('done', plan.response || 'Como posso ajudar com a análise dos seus dados?');
+        const resp = plan.response || 'Como posso ajudar com a análise dos seus dados?';
+        this.chatHistory.push({ role: 'agent', content: resp });
+        onStatusChange('done', resp);
         return;
       }
 
@@ -272,9 +315,8 @@ export class LeaderAgent {
 
         // Passo 3: Scholar analisa (com contexto da empresa injetado)
         onStatusChange('scholar_analyzing', `Processando análise PAL (iteração ${vmaoIteration})...`);
-        const scholarIntent = companyContext
-          ? `${currentIntent}\n${companyContext}`
-          : currentIntent;
+        const historyContext = this.getChatHistoryContext();
+        const scholarIntent = `${currentIntent}\n${companyContext ? companyContext : ''}\n${historyContext}`;
         scholarAnalysis = await this.scholar.analyzeData(scholarIntent, scholarPayload);
 
         // Passo 4: Critic verifica
@@ -299,11 +341,22 @@ export class LeaderAgent {
       }
 
       // ───── PASSO 5: Formatação Minto ─────
-      onStatusChange('leader_formatting', 'Sintetizando relatório executivo (Pirâmide de Minto)...');
-      const finalMessage = await this.formatResponse(prompt, scholarAnalysis);
+      onStatusChange('leader_formatting', 'Sintetizando relatório técnico e gerando Insight...');
+      const mintoReport = await this.formatResponse(prompt, scholarAnalysis);
 
-      console.log('[Líder] Fluxo VMAO concluído com sucesso.');
-      onStatusChange('done', finalMessage);
+      // ───── PASSO 6: Humanização e Salvar no DB ─────
+      const humanized = await this.humanizeResponse(mintoReport, prompt);
+
+      // Salvar no banco de dados
+      this.db.run(
+        `INSERT INTO insights (name, description) VALUES (?, ?)`,
+        [humanized.title, mintoReport]
+      );
+
+      this.chatHistory.push({ role: 'agent', content: humanized.message });
+
+      console.log(`[Líder] Fluxo VMAO concluído com sucesso. Insight salvo: ${humanized.title}`);
+      onStatusChange('done', humanized.message);
 
     } catch (error: any) {
       console.error('[Líder] Erro na orquestração:', error.message);
@@ -319,6 +372,8 @@ export class LeaderAgent {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) throw new Error('OPENAI_API_KEY não configurada.');
 
+    const historyContext = this.getChatHistoryContext();
+
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -329,7 +384,7 @@ export class LeaderAgent {
         model: 'gpt-4o-mini',
         messages: [
           { role: 'system', content: ROUTER_SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt }
+          { role: 'user', content: `${historyContext}\nMensagem atual do usuário: ${userPrompt}` }
         ],
         temperature: 0,
         response_format: { type: "json_object" }
@@ -406,13 +461,15 @@ Avalie se esta análise responde completamente à pergunta. Retorne o JSON de av
 
     // Carrega o contexto da empresa para o formatador
     const companyContext = this.loadCompanyContext();
+    const historyContext = this.getChatHistoryContext();
 
-    const userMessage = `Pergunta do Usuário: "${originalPrompt}"
+    const userMessage = `${historyContext}
+Pergunta do Usuário: "${originalPrompt}"
 ${companyContext ? `\n${companyContext}\n` : ''}
 Relatório Analítico do Scholar (dados verificados):
 ${scholarAnalysis}
 
-Construa o relatório executivo seguindo rigorosamente a Pirâmide de Minto (BLUF → SCQ → MECE). Contextualize os insights com base na empresa acima.`;
+Construa o relatório executivo seguindo rigorosamente a Pirâmide de Minto (BLUF → SCQ → MECE). Contextualize os insights com base na empresa acima e no histórico da conversa se houver.`;
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -437,5 +494,53 @@ Construa o relatório executivo seguindo rigorosamente a Pirâmide de Minto (BLU
 
     const data = await response.json();
     return data.choices[0].message.content;
+  }
+
+  /**
+   * Pega o relatório Minto denso e humaniza para o chat.
+   */
+  private async humanizeResponse(mintoReport: string, userPrompt: string): Promise<{ title: string, message: string }> {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) throw new Error('OPENAI_API_KEY não configurada no ambiente.');
+
+    const userMessage = `Pergunta Original do Usuário: "${userPrompt}"
+Relatório Técnico (Minto):
+${mintoReport}
+
+Gere o JSON com o título curto do Insight e a resposta humana para o chat.`;
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: HUMANIZER_SYSTEM_PROMPT },
+          { role: 'user', content: userMessage }
+        ],
+        temperature: 0.4,
+        response_format: { type: "json_object" }
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      console.error(`OpenAI API Error (Humanizer): ${err}`);
+      return { title: 'Insight Técnico', message: 'A análise detalhada foi processada e os dados já podem ser consultados.' };
+    }
+
+    const data = await response.json();
+    try {
+      const result = JSON.parse(data.choices[0].message.content);
+      return {
+        title: result.insight_title || 'Insight Analítico',
+        message: result.message || 'Análise concluída com sucesso e salva nos Insights.',
+      };
+    } catch (e) {
+      return { title: 'Insight Analítico', message: 'Análise estruturada e salva no sistema.' };
+    }
   }
 }
