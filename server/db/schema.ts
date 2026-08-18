@@ -117,9 +117,9 @@ export function seedIntegrations(db: Database) {
     const hsId = Number(db.query('SELECT last_insert_rowid() as id').get()!.id);
 
     const hsForeign = [
-      { method: 'GET', path: '/crm/v3/objects/contacts', query_params: { limit: '100', properties: 'firstname,lastname,email,phone,company,createdate' }, description: 'HubSpot: List Contacts' },
+      { method: 'GET', path: '/crm/v3/objects/contacts', query_params: { limit: '100', properties: 'firstname,lastname,email,phone,company,createdate', associations: 'company' }, description: 'HubSpot: List Contacts' },
       { method: 'GET', path: '/crm/v3/objects/companies', query_params: { limit: '100', properties: 'name,domain,industry,city,phone,createdate' }, description: 'HubSpot: List Companies' },
-      { method: 'GET', path: '/crm/v3/objects/deals', query_params: { limit: '100', properties: 'dealname,dealstage,amount,closedate,pipeline' }, description: 'HubSpot: List Deals' },
+      { method: 'GET', path: '/crm/v3/objects/deals', query_params: { limit: '100', properties: 'dealname,dealstage,amount,closedate,pipeline', associations: 'company' }, description: 'HubSpot: List Deals' },
     ];
 
     const hsForeignIds: number[] = [];
@@ -147,9 +147,9 @@ export function seedIntegrations(db: Database) {
     }
 
     const hsMaps = [
-      { root: 'results', item_root: 'properties', fields: { firstname: 'firstname', lastname: 'lastname', email: 'email', phone: 'phone', company: 'company', createdate: 'createdate' } },
-      { root: 'results', item_root: 'properties', fields: { name: 'name', domain: 'domain', industry: 'industry', city: 'city', phone: 'phone', createdate: 'createdate' } },
-      { root: 'results', item_root: 'properties', fields: { dealname: 'dealname', dealstage: 'dealstage', amount: 'amount', closedate: 'closedate', pipeline: 'pipeline' } },
+      { root: 'results', fields: { firstname: 'properties.firstname', lastname: 'properties.lastname', email: 'properties.email', phone: 'properties.phone', company: 'properties.company', createdate: 'properties.createdate', company_id: 'associations.companies.results.0.id' } },
+      { root: 'results', fields: { id: 'id', name: 'properties.name', domain: 'properties.domain', industry: 'properties.industry', city: 'properties.city', phone: 'properties.phone', createdate: 'properties.createdate' } },
+      { root: 'results', fields: { dealname: 'properties.dealname', dealstage: 'properties.dealstage', amount: 'properties.amount', closedate: 'properties.closedate', pipeline: 'properties.pipeline', company_id: 'associations.companies.results.0.id' } },
     ];
 
     for (let i = 0; i < hsGenericIds.length; i++) {
@@ -215,11 +215,12 @@ export function seedIntegrations(db: Database) {
         root: 'data', 
         fields: { 
           id: 'id', 
-          amount: 'amount', 
+          amount: 'amount / 100', 
           currency: 'currency', 
           status: 'status',
           description: 'description',
-          createdate: 'created' 
+          createdate: 'created',
+          customer_id: 'customer'
         } 
       },
     ];

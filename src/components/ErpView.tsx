@@ -37,9 +37,8 @@ function formatStripeDate(timestamp: number) {
   }
 }
 
-function formatCurrency(amountInCents: number, currency: string = 'brl') {
-  if (amountInCents == null) return '—';
-  const amount = amountInCents / 100;
+function formatCurrency(amount: number, currency: string = 'brl') {
+  if (amount == null) return '—';
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: currency.toUpperCase() });
 }
 
@@ -67,7 +66,8 @@ const customerColumns = [
     header: 'Saldo',
     cell: info => {
       const bal = info.getValue() || 0;
-      return <span className="data-table__currency" style={{ color: bal > 0 ? '#ef4444' : bal < 0 ? '#22c55e' : 'inherit' }}>{formatCurrency(bal)}</span>;
+      // Saldo is returned in cents by the backend, so we divide by 100 here.
+      return <span className="data-table__currency" style={{ color: bal > 0 ? '#ef4444' : bal < 0 ? '#22c55e' : 'inherit' }}>{formatCurrency(bal / 100)}</span>;
     },
   }),
   customerHelper.accessor('createdate', {
@@ -156,7 +156,7 @@ export function ErpView({ refreshTrigger }: { refreshTrigger: number }) {
     fetchData();
   }, [fetchData, refreshTrigger]);
 
-  const revenueValue = payments.reduce((sum, p) => sum + (p.status === 'succeeded' ? (p.amount / 100) : 0), 0);
+  const revenueValue = payments.reduce((sum, p) => sum + (p.status === 'succeeded' ? p.amount : 0), 0);
 
   const metrics: DataMetric[] = [
     { label: 'Clientes', value: customers.length, icon: Users, color: 'var(--primary)' },

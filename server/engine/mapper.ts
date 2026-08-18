@@ -120,7 +120,17 @@ export function applyResponseMap(
     // Apply field mappings
     const normalized: Record<string, unknown> = {};
     for (const [genericKey, foreignExpr] of Object.entries(responseMap.fields)) {
-      normalized[genericKey] = resolveField(item, foreignExpr);
+      let resolvedValue = resolveField(item, foreignExpr);
+      
+      // Auto-cast monetary fields to Number to prevent LLM string concatenation
+      if (genericKey === 'amount' || genericKey === 'value') {
+        if (typeof resolvedValue === 'string') {
+          const parsed = parseFloat(resolvedValue);
+          if (!isNaN(parsed)) resolvedValue = parsed;
+        }
+      }
+      
+      normalized[genericKey] = resolvedValue;
     }
 
     return normalized;
