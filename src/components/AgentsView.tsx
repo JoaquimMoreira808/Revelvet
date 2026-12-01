@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Bot, Network, Lightbulb, Send, Loader2, User, Trash2 } from 'lucide-react';
+import { useToast } from './ToastContext';
+import { useConfirm } from './ConfirmDialog';
 
 interface ChatMessage {
   id: string;
@@ -17,6 +19,8 @@ export function AgentsView() {
   const [agentStatusText, setAgentStatusText] = useState('');
   const [loading, setLoading] = useState(false);
   const endOfMessagesRef = useRef<HTMLDivElement>(null);
+  const { showToast } = useToast();
+  const confirm = useConfirm();
 
   const scrollToBottom = () => {
     endOfMessagesRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -27,11 +31,15 @@ export function AgentsView() {
     localStorage.setItem('faceless_chat_history', JSON.stringify(messages));
   }, [messages]);
 
-  const handleClearChat = () => {
-    if (window.confirm("Deseja realmente limpar o histórico do chat?")) {
-      setMessages([]);
-      localStorage.removeItem('faceless_chat_history');
-    }
+  const handleClearChat = async () => {
+    const ok = await confirm({
+      title: 'Limpar histórico',
+      message: 'Todas as mensagens serão removidas permanentemente. Deseja continuar?',
+      confirmLabel: 'Limpar',
+    });
+    if (!ok) return;
+    setMessages([]);
+    localStorage.removeItem('faceless_chat_history');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,6 +72,9 @@ export function AgentsView() {
       eventSource.addEventListener('result', (e: MessageEvent) => {
         const data = JSON.parse(e.data);
         setMessages(prev => [...prev, { id: Date.now().toString(), role: 'agent', content: data.text }]);
+        if (data.text && data.text.includes('insight')) {
+          showToast('Novo insight salvo em Insights de Negócio.', 'insight');
+        }
         eventSource.close();
         setLoading(false);
       });
@@ -146,9 +157,9 @@ export function AgentsView() {
           <button 
             onClick={handleClearChat} 
             title="Limpar Chat"
-            style={{ position: 'absolute', top: '16px', right: '16px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '12px', zIndex: 10, transition: 'all 0.2s' }}
+            style={{ position: 'absolute', top: '16px', right: '16px', background: 'var(--bg-card)', border: '1px solid var(--outline-variant)', borderRadius: '6px', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: 'var(--on-surface-variant)', fontSize: '12px', zIndex: 10, transition: 'all 0.2s' }}
             onMouseOver={(e) => e.currentTarget.style.color = 'var(--text)'}
-            onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
+            onMouseOut={(e) => e.currentTarget.style.color = 'var(--on-surface-variant)'}
           >
             <Trash2 size={14} /> Limpar Histórico
           </button>

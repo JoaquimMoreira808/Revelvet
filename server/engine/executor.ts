@@ -190,6 +190,44 @@ export async function executeGenericCall(
 }
 
 /**
+ * Check status for ALL active integrations, returning an array keyed by slug.
+ */
+export async function checkAllIntegrationsStatus(
+  db: Database,
+): Promise<{ slug: string; name: string; connected: boolean }[]> {
+  const integrations = db.query<Integration, []>(
+    `SELECT * FROM integrations WHERE active = 1`,
+  ).all();
+
+  const results = await Promise.all(integrations.map(async (integration) => {
+    if (!integration.auth_token) {
+      return { slug: integration.slug, name: integration.name, connected: false };
+    }
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (integration.auth_type === 'bearer') {
+        headers['Authorization'] = `Bearer ${integration.auth_token}`;
+      }
+      const testCall = db.query<ForeignCall, [number]>(
+        `SELECT * FROM foreign_calls WHERE integration_id = ? LIMIT 1`,
+      ).get(integration.id);
+      if (!testCall) return { slug: integration.slug, name: integration.name, connected: false };
+
+      const queryParams = JSON.parse(testCall.query_params_json || '{}');
+      queryParams.limit = '1';
+      const qs = new URLSearchParams(queryParams).toString();
+      const testUrl = `${integration.base_url}${testCall.path}?${qs}`;
+      const res = await fetch(testUrl, { method: 'GET', headers });
+      return { slug: integration.slug, name: integration.name, connected: res.ok };
+    } catch {
+      return { slug: integration.slug, name: integration.name, connected: false };
+    }
+  }));
+
+  return results;
+}
+
+/**
  * Check if the active integration is connected by making a minimal test call.
  */
 export async function checkIntegrationStatus(

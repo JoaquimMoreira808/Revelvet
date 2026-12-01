@@ -67,7 +67,7 @@ const customerColumns = [
     cell: info => {
       const bal = info.getValue() || 0;
       // Saldo is returned in cents by the backend, so we divide by 100 here.
-      return <span className="data-table__currency" style={{ color: bal > 0 ? '#ef4444' : bal < 0 ? '#22c55e' : 'inherit' }}>{formatCurrency(bal / 100)}</span>;
+      return <span className="data-table__currency" style={{ color: bal > 0 ? '#ef4444' : bal < 0 ? '#15803d' : 'inherit' }}>{formatCurrency(bal / 100)}</span>;
     },
   }),
   customerHelper.accessor('createdate', {
@@ -90,7 +90,7 @@ const paymentColumns = [
     header: 'Status',
     cell: info => {
       const status = info.getValue();
-      const color = status === 'succeeded' ? '#22c55e' : status === 'pending' ? '#f59e0b' : '#ef4444';
+      const color = status === 'succeeded' ? '#15803d' : status === 'pending' ? '#a85d08' : '#ef4444';
       return (
         <span className="data-table__badge" style={{ '--badge-color': color } as React.CSSProperties}>
           {status}
@@ -165,7 +165,7 @@ export function ErpView({ refreshTrigger }: { refreshTrigger: number }) {
       label: 'Faturamento',
       value: revenueValue,
       icon: CreditCard, // Using CreditCard since TrendingUp isn't imported
-      color: '#22c55e',
+      color: '#15803d',
       format: (v: number) =>
         v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0 }),
     },

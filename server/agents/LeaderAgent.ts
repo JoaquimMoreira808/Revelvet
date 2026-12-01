@@ -347,11 +347,19 @@ export class LeaderAgent {
       // ───── PASSO 6: Humanização e Salvar no DB ─────
       const humanized = await this.humanizeResponse(mintoReport, prompt);
 
-      // Salvar no banco de dados
-      this.db.run(
-        `INSERT INTO insights (name, description) VALUES (?, ?)`,
-        [humanized.title, mintoReport]
-      );
+      // Salvar no banco de dados (evita duplicatas com mesmo título nas últimas 24h)
+      const duplicate = this.db.query(
+        `SELECT id FROM insights WHERE name = ? AND created_at > datetime('now', '-24 hours')`
+      ).get(humanized.title);
+
+      if (!duplicate) {
+        this.db.run(
+          `INSERT INTO insights (name, description) VALUES (?, ?)`,
+          [humanized.title, mintoReport]
+        );
+      } else {
+        console.log(`[Líder] Insight duplicado ignorado: "${humanized.title}"`);
+      }
 
       this.chatHistory.push({ role: 'agent', content: humanized.message });
 
@@ -391,7 +399,11 @@ export class LeaderAgent {
       }),
     });
 
-    if (!response.ok) throw new Error('Falha no Router LLM');
+    if (!response.ok) {
+      const errBody = await response.text();
+      console.error(`[Líder] Router LLM HTTP ${response.status}: ${errBody}`);
+      throw new Error(`Falha no Router LLM (${response.status}): ${errBody.slice(0, 200)}`);
+    }
     const data = await response.json();
     return JSON.parse(data.choices[0].message.content) as ExecutionPlan;
   }

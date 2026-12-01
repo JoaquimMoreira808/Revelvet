@@ -67,6 +67,20 @@ export function initSchema(db: Database) {
     )
   `);
 
+  // --- Routines (scheduled analysis) ---
+  db.run(`
+    CREATE TABLE IF NOT EXISTS routines (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      prompt TEXT NOT NULL,
+      schedule TEXT NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1,
+      last_run_at DATETIME,
+      next_run_at DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
   // Keep legacy users table
   db.run(`
     CREATE TABLE IF NOT EXISTS users (

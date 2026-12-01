@@ -45,7 +45,7 @@ const eventColumns = [
     header: 'Status',
     cell: info => {
       const status = info.getValue() || '—';
-      const color = status.toLowerCase() === 'accepted' ? '#2ecc71' : 'var(--primary)';
+      const color = status.toLowerCase() === 'accepted' ? '#15803d' : 'var(--primary)';
       return (
         <span
           className="data-table__badge"
